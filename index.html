@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Admin Panel — Live Locations</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1e1e1e;
+            color: #fff;
+            padding: 20px;
+        }
+        h2 { margin-bottom: 20px; }
+        #locationsList {
+            list-style:none;
+            padding-left:0;
+        }
+        #locationsList li {
+            margin-bottom: 10px;
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 6px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+        .delBtn {
+            background:rgb(24, 24, 24);
+            color:#fff;
+            border:none;
+            padding:5px 10px;
+            border-radius:4px;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Admin Panel — Live Locations</h2>
+<ul id="locationsList">
+    <li>No locations yet.</li>
+</ul>
+
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyC_gB_Q4kplOrkdLd14MQoOi3Y4hXPLSTo",
+        authDomain: "testprojectforlocation-5fbdc.firebaseapp.com",
+        databaseURL: "https://testprojectforlocation-5fbdc-default-rtdb.firebaseio.com",
+        projectId: "testprojectforlocation-5fbdc",
+        storageBucket: "testprojectforlocation-5fbdc.appspot.com",
+        messagingSenderId: "251395937912",
+        appId: "1:251395937912:web:33bd84dbe3d9939cca7f8d"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    const locationsList = document.getElementById('locationsList');
+    locationsList.innerHTML = '';
+
+    // Listen for new locations
+    database.ref('locations').on('child_added', snapshot => {
+        const data = snapshot.val();
+        const id = snapshot.key;
+
+        const li = document.createElement('li');
+        li.id = id;
+
+        li.innerHTML = `
+            <span>Lat: ${data.latitude}, Lon: ${data.longitude}, Time: ${new Date(data.timestamp).toLocaleString()}</span>
+            <button class="delBtn">Delete</button>
+        `;
+
+        // delete button click
+        li.querySelector('.delBtn').onclick = () => {
+            database.ref('locations/' + id).remove();
+        };
+
+        locationsList.appendChild(li);
+    });
+
+    // Remove from UI when deleted
+    database.ref('locations').on('child_removed', snapshot => {
+        const id = snapshot.key;
+        const li = document.getElementById(id);
+        if (li) li.remove();
+    });
+</script>
+
+</body>
+// created by @surajdasop69
+</html>
