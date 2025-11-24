@@ -2,6 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel — Live Locations</title>
     <style>
         body {
@@ -9,28 +10,66 @@
             background: #1e1e1e;
             color: #fff;
             padding: 20px;
+            margin: 0;
         }
-        h2 { margin-bottom: 20px; }
+        h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
         #locationsList {
-            list-style:none;
-            padding-left:0;
+            list-style: none;
+            padding-left: 0;
+            max-width: 800px;
+            margin: 0 auto;
         }
         #locationsList li {
             margin-bottom: 10px;
             background: #2a2a2a;
             padding: 10px;
             border-radius: 6px;
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 50px;
+            flex-wrap: wrap;
         }
-        .delBtn {
-            background:rgb(24, 24, 24);
-            color:#fff;
-            border:none;
-            padding:5px 10px;
-            border-radius:4px;
-            cursor:pointer;
+        #locationsList li span {
+            flex: 1 1 200px;
+            margin-right: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btnGroup {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .btnGroup button {
+            background: rgb(24, 24, 24);
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Media Queries */
+        @media screen and (max-width: 600px) {
+            h2 { font-size: 20px; }
+            #locationsList li { min-height: 50px; }
+            #locationsList li span { font-size: 12px; margin-right: 5px; }
+            .btnGroup button { font-size: 12px; padding: 4px 6px; }
+        }
+        @media screen and (min-width: 601px) and (max-width: 900px) {
+            h2 { font-size: 22px; }
+            #locationsList li span { font-size: 14px; }
+            .btnGroup button { font-size: 13px; }
+        }
+        @media screen and (min-width: 901px) {
+            h2 { font-size: 24px; }
         }
     </style>
 </head>
@@ -66,16 +105,28 @@
     database.ref('locations').on('child_added', snapshot => {
         const data = snapshot.val();
         const id = snapshot.key;
+        const latLon = `Lat: ${data.latitude}, Lon: ${data.longitude}`;
+        const displayText = `${latLon}, Time: ${new Date(data.timestamp).toLocaleString()}`;
 
         const li = document.createElement('li');
         li.id = id;
 
         li.innerHTML = `
-            <span>Lat: ${data.latitude}, Lon: ${data.longitude}, Time: ${new Date(data.timestamp).toLocaleString()}</span>
-            <button class="delBtn">Delete</button>
+            <span title="${displayText}">${displayText}</span>
+            <div class="btnGroup">
+                <button class="copyBtn">Copy</button>
+                <button class="delBtn">Delete</button>
+            </div>
         `;
 
-        // delete button click
+        // Copy button click (only Lat & Lon)
+        li.querySelector('.copyBtn').onclick = () => {
+            navigator.clipboard.writeText(latLon)
+                .then(() => alert('Latitude and Longitude copied!'))
+                .catch(err => alert('Copy failed'));
+        };
+
+        // Delete button click
         li.querySelector('.delBtn').onclick = () => {
             database.ref('locations/' + id).remove();
         };
@@ -92,5 +143,4 @@
 </script>
 
 </body>
-// created by @surajdasop69
 </html>
